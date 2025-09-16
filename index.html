@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resgate do Refém</title>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            height: 100%;
+        }
+        #gameCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: url('https://via.placeholder.com/1920x1080.png?text=Bairro+com+Casas,+Ruas+e+Vielas') no-repeat center/cover;
+        }
+        .character {
+            position: absolute;
+            width: 50px;
+            height: 80px;
+            background-size: contain;
+            background-repeat: no-repeat;
+        }
+        .police {
+            background-image: url('https://via.placeholder.com/50x80.png?text=Policial');
+        }
+        .enemy {
+            background-image: url('https://via.placeholder.com/50x80.png?text=Inimigo');
+        }
+        #refem {
+            position: absolute;
+            width: 40px;
+            height: 60px;
+            background: url('https://via.placeholder.com/40x60.png?text=Refém') no-repeat center/cover;
+        }
+    </style>
+</head>
+<body>
+    <div id="gameCanvas">
+        <div id="police1" class="character police" style="left: 50px; top: 50px;"></div>
+        <div id="police2" class="character police" style="left: 100px; top: 50px;"></div>
+        <div id="police3" class="character police" style="left: 150px; top: 50px;"></div>
+        <div id="police4" class="character police" style="left: 200px; top: 50px;"></div>
+        <div id="enemy1" class="character enemy" style="left: 400px; top: 200px;"></div>
+        <div id="enemy2" class="character enemy" style="left: 600px; top: 300px;"></div>
+        <div id="enemy3" class="character enemy" style="left: 800px; top: 150px;"></div>
+        <div id="enemy4" class="character enemy" style="left: 1000px; top: 250px;"></div>
+        <div id="refem" style="left: 1400px; top: 400px;"></div>
+    </div>
+
+    <script>
+        const characters = {
+            police1: document.getElementById('police1'),
+            police2: document.getElementById('police2'),
+            police3: document.getElementById('police3'),
+            police4: document.getElementById('police4'),
+            enemy1: document.getElementById('enemy1'),
+            enemy2: document.getElementById('enemy2'),
+            enemy3: document.getElementById('enemy3'),
+            enemy4: document.getElementById('enemy4'),
+            refem: document.getElementById('refem')
+        };
+
+        const speed = 5;
+        let bullets = [];
+
+        document.addEventListener('keydown', (e) => {
+            for (let id in characters) {
+                if (id.startsWith('police')) {
+                    let char = characters[id];
+                    let left = parseInt(char.style.left);
+                    let top = parseInt(char.style.top);
+
+                    switch (e.key) {
+                        case 'ArrowLeft':
+                            char.style.left = (left - speed) + 'px';
+                            break;
+                        case 'ArrowRight':
+                            char.style.left = (left + speed) + 'px';
+                            break;
+                        case 'PageUp':
+                            char.style.top = (top - speed) + 'px';
+                            break;
+                        case 'PageDown':
+                            char.style.top = (top + speed) + 'px';
+                            break;
+                        case ' ':
+                            createBullet(char);
+                            break;
+                    }
+                }
+            }
+        });
+
+        function createBullet(char) {
+            let bullet = document.createElement('div');
+            bullet.style.position = 'absolute';
+            bullet.style.width = '10px';
+            bullet.style.height = '10px';
+            bullet.style.background = 'red';
+            bullet.style.borderRadius = '50%';
+            bullet.style.left = (parseInt(char.style.left) + 20) + 'px';
+            bullet.style.top = (parseInt(char.style.top) + 40) + 'px';
+            document.getElementById('gameCanvas').appendChild(bullet);
+            bullets.push({ elem: bullet, x: parseInt(bullet.style.left), y: parseInt(bullet.style.top) });
+        }
+
+        function gameLoop() {
+            bullets.forEach((bullet, index) => {
+                bullet.x += 10;
+                bullet.elem.style.left = bullet.x + 'px';
+
+                // Verifica colisão com inimigos
+                for (let id in characters) {
+                    if (id.startsWith('enemy')) {
+                        let enemy = characters[id];
+                        let ex = parseInt(enemy.style.left);
+                        let ey = parseInt(enemy.style.top);
+                        let bx = bullet.x;
+                        let by = bullet.y;
+
+                        if (bx >= ex && bx <= ex + 50 && by >= ey && by <= ey + 80) {
+                            enemy.style.display = 'none';
+                            bullet.elem.remove();
+                            bullets.splice(index, 1);
+                        }
+                    }
+                }
+
+                if (bullet.x > window.innerWidth) {
+                    bullet.elem.remove();
+                    bullets.splice(index, 1);
+                }
+            });
+
+            // Verifica resgate do refém
+            for (let id in characters) {
+                if (id.startsWith('police')) {
+                    let police = characters[id];
+                    let px = parseInt(police.style.left);
+                    let py = parseInt(police.style.top);
+                    let rx = parseInt(characters.refem.style.left);
+                    let ry = parseInt(characters.refem.style.top);
+
+                    if (px >= rx - 40 && px <= rx + 40 && py >= ry - 60 && py <= ry + 60) {
+                        alert('Refém resgatado! Você venceu!');
+                        characters.refem.style.display = 'none';
+                    }
+                }
+            }
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        gameLoop();
+    </script>
+</body>
+</html>
